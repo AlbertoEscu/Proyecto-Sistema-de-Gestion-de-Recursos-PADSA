@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: recursos
+  profiles:
+    active: dev
+  jpa:
+    open-in-view: false
+
+jwt:
+  secret: MiClaveSecretaMuyLargaYSeguraParaJWTPadsa2024
+  expiration: 86400000
+
+server:
+    port: 8080
+    servlet:
+      context-path: /api
+
+logging:
+    level:
+        root: INFO

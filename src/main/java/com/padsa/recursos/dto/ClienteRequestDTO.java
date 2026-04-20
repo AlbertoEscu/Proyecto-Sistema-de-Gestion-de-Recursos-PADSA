@@ -1,0 +1,33 @@
+package com.padsa.recursos.dto;
+
+import lombok.Data;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+@Data
+public class ClienteRequestDTO {
+
+    @NotBlank
+    @Size(max = 50)
+    private String clave;
+
+    @NotBlank
+    @Size(max = 100)
+    private String nombre;
+
+    @Size(max = 150)
+    private String razonSocial;
+
+    @Size(max = 13)
+    private String rfc;
+
+    @Size(max = 200)
+    private String domicilioFiscal;
+
+    @Size(max = 100)
+    private String email;
+
+    @Size(max = 20)
+    private String telefono;
+}
