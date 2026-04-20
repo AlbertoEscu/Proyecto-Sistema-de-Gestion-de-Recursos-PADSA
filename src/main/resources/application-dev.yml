@@ -14,7 +14,7 @@ spring:
         format_sql: true
 
 jwt:
-  secret: MiClaveSecretaMuyLargaYSeguraParaJWTPadsa2024
+  secret: mi_clave_super_segura_de_al_menos_64_caracteres_para_hs512_token_jwt
   expiration: 86400000
 
 logging:
