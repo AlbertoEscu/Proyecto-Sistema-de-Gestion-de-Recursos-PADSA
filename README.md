@@ -30,6 +30,36 @@ El servidor estará disponible en: `http://localhost:8080/api`
 
 ## Autenticación JWT
 
+El sistema implementa autenticación JWT para todos los endpoints protegidos.
+
+### Login
+```bash
+POST /api/auth/login
+```
+
+**Credentials iniciales:**
+- Username: `admin`
+- Password: `1234`
+
+**Response:**
+```json
+{
+  "nombre": "Admin",
+  "token": "eyJhbGciOiJIUzUxMiJ9...",
+  "rol": "ADMIN"
+}
+```
+
+### Usando el Token
+Incluye el token en el header de Authorization:
+```
+Authorization: Bearer <token>
+```
+
+Para más detalles, ver [AUTENTICACION_GUIA.md](AUTENTICACION_GUIA.md)
+
+## Autenticación JWT
+
 ### Credenciales Iniciales
 - **Username:** admin
 - **Password:** 1234
