@@ -46,8 +46,8 @@ public class EmpleadoEntity extends BaseEntity {
     @Column(name = "direccion", length = 200)
     private String direccion;
 
-    @Column(name = "tipo_recurso")
-    private Boolean tipoRecurso;
+    @Column(name = "tipo_recurso", length = 20)
+    private String tipoRecurso;
 
     @Column(name = "nss", length = 20)
     private String nss;

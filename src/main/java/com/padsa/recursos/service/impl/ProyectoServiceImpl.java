@@ -35,13 +35,14 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         if (request.getClienteId() != null) {
             ClienteEntity cliente = clienteRepository.findById(request.getClienteId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
             entity.setCliente(cliente);
         } else {
             throw new BadRequestException("Cliente es requerido");
         }
 
         entity = repository.save(entity);
+        repository.flush();
         return mapper.toResponseDTO(entity);
     }
 
@@ -49,9 +50,10 @@ public class ProyectoServiceImpl implements ProyectoService {
     public ProyectoResponseDTO update(Long id, ProyectoRequestDTO request) {
 
         ProyectoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
 
-        if (!entity.getClave().equals(request.getClave()) && repository.existsByClave(request.getClave())) {
+        if (!entity.getClave().equals(request.getClave())
+                && repository.existsByClave(request.getClave())) {
             throw new BadRequestException("Clave ya existe");
         }
 
@@ -59,19 +61,25 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         if (request.getClienteId() != null) {
             ClienteEntity cliente = clienteRepository.findById(request.getClienteId())
-                .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
             entity.setCliente(cliente);
+        } else {
+            entity.setCliente(null);
         }
 
-        entity = repository.save(entity);
-        return mapper.toResponseDTO(entity);
+        repository.save(entity);
+
+        ProyectoEntity reloaded = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
+
+        return mapper.toResponseDTO(reloaded);
     }
 
     @Override
     public ProyectoResponseDTO findById(Long id) {
 
         ProyectoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
 
         return mapper.toResponseDTO(entity);
     }
@@ -79,17 +87,17 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Override
     public List<ProyectoResponseDTO> findAll() {
 
-        return repository.findAll().stream()
-            .filter(e -> "A".equals(e.getEstatus()))
-            .map(mapper::toResponseDTO)
-            .collect(Collectors.toList());
+        return repository.findAllActivosWithCliente()
+                .stream()
+                .map(mapper::toResponseDTO)
+                .toList();
     }
 
     @Override
     public void delete(Long id) {
 
         ProyectoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
 
         entity.setEstatus("I");
         repository.save(entity);

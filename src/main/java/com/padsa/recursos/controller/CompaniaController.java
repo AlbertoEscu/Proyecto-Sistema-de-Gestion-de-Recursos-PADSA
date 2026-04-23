@@ -1,7 +1,9 @@
 package com.padsa.recursos.controller;
 
+import com.padsa.recursos.dto.CompaniaCatalogoDTO;
 import com.padsa.recursos.dto.CompaniaRequestDTO;
 import com.padsa.recursos.dto.CompaniaResponseDTO;
+import com.padsa.recursos.repository.CompaniaRepository;
 import com.padsa.recursos.service.CompaniaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,7 @@ import java.util.List;
 public class CompaniaController {
 
     private final CompaniaService service;
+    private final CompaniaRepository repository;
 
     @PostMapping
     public ResponseEntity<CompaniaResponseDTO> create(@Valid @RequestBody CompaniaRequestDTO request) {
@@ -28,7 +31,8 @@ public class CompaniaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CompaniaResponseDTO> update(@PathVariable Long id, @Valid @RequestBody CompaniaRequestDTO request) {
+    public ResponseEntity<CompaniaResponseDTO> update(@PathVariable Long id,
+            @Valid @RequestBody CompaniaRequestDTO request) {
 
         CompaniaResponseDTO response = service.update(id, request);
 
@@ -61,6 +65,11 @@ public class CompaniaController {
 
         return ResponseEntity.noContent().build();
 
+    }
+
+    @GetMapping("/catalogo")
+    public List<CompaniaCatalogoDTO> catalogo() {
+        return repository.findCatalogo();
     }
 
 }

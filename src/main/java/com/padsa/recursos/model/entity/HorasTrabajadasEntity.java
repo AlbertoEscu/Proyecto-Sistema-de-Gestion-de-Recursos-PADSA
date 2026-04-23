@@ -8,11 +8,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "horas_trabajadas", indexes = {
-    @Index(name = "idx_hor_empleado", columnList = "empleado_id"),
-    @Index(name = "idx_hor_proyecto", columnList = "proyecto_id"),
-    @Index(name = "idx_hor_mes_anio", columnList = "mes, anio")
-})
+@Table(
+    name = "horas_trabajadas",
+    indexes = {
+        @Index(name = "idx_hor_empleado", columnList = "empleado_id"),
+        @Index(name = "idx_hor_proyecto", columnList = "proyecto_id"),
+        @Index(name = "idx_hor_mes_anio", columnList = "mes, anio")
+    }
+)
 @AttributeOverrides({
     @AttributeOverride(name = "id", column = @Column(name = "hor_id")),
     @AttributeOverride(name = "clave", column = @Column(name = "hor_clave", length = 50, unique = true, nullable = false)),
@@ -30,16 +33,16 @@ public class HorasTrabajadasEntity extends BaseEntity {
     @JoinColumn(name = "proyecto_id", nullable = false)
     private ProyectoEntity proyecto;
 
-    @Column(name = "fecha")
+    @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
 
-    @Column(name = "mes")
+    @Column(name = "mes", nullable = false)
     private Short mes;
 
-    @Column(name = "anio")
+    @Column(name = "anio", nullable = false)
     private Short anio;
 
-    @Column(name = "horas", precision = 10, scale = 2)
+    @Column(name = "horas", precision = 10, scale = 2, nullable = false)
     private BigDecimal horas;
 
     @Column(name = "descripcion", length = 200)

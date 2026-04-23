@@ -4,6 +4,7 @@ import lombok.Data;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
@@ -38,7 +39,8 @@ public class EmpleadoRequestDTO {
     @Size(max = 200)
     private String direccion;
 
-    private Boolean tipoRecurso;
+    @Pattern(regexp = "^(Administrativo|Tecnico)$", message = "tipoRecurso debe ser 'Administrativo' o 'Tecnico'")
+    private String tipoRecurso;
 
     @Size(max = 20)
     private String nss;

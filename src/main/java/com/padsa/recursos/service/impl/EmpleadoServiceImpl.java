@@ -12,6 +12,8 @@ import com.padsa.recursos.repository.CompaniaRepository;
 import com.padsa.recursos.repository.EmpleadoRepository;
 import com.padsa.recursos.repository.PerfilRepository;
 import com.padsa.recursos.service.EmpleadoService;
+
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +29,23 @@ public class EmpleadoServiceImpl implements EmpleadoService {
     private final PerfilRepository perfilRepository;
     private final EmpleadoMapper mapper;
 
+    private static final String[] TIPOS_RECURSO_VALIDOS = { "Administrativo", "Tecnico" };
+
+    private void validateTipoRecurso(String tipoRecurso) {
+        if (tipoRecurso != null) {
+            boolean isValid = false;
+            for (String tipo : TIPOS_RECURSO_VALIDOS) {
+                if (tipo.equals(tipoRecurso)) {
+                    isValid = true;
+                    break;
+                }
+            }
+            if (!isValid) {
+                throw new BadRequestException("tipoRecurso debe ser 'Administrativo' o 'Tecnico'");
+            }
+        }
+    }
+
     @Override
     public EmpleadoResponseDTO create(EmpleadoRequestDTO request) {
 
@@ -34,17 +53,19 @@ public class EmpleadoServiceImpl implements EmpleadoService {
             throw new BadRequestException("Clave ya existe");
         }
 
+        validateTipoRecurso(request.getTipoRecurso());
+
         EmpleadoEntity entity = mapper.toEntity(request);
 
         if (request.getCompaniaId() != null) {
             CompaniaEntity compania = companiaRepository.findById(request.getCompaniaId())
-                .orElseThrow(() -> new ResourceNotFoundException("Compania no encontrada"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Compania no encontrada"));
             entity.setCompania(compania);
         }
 
         if (request.getPerfilId() != null) {
             PerfilEntity perfil = perfilRepository.findById(request.getPerfilId())
-                .orElseThrow(() -> new ResourceNotFoundException("Perfil no encontrado"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Perfil no encontrado"));
             entity.setPerfil(perfil);
         }
 
@@ -52,39 +73,43 @@ public class EmpleadoServiceImpl implements EmpleadoService {
         return mapper.toResponseDTO(entity);
     }
 
+    @Transactional
     @Override
     public EmpleadoResponseDTO update(Long id, EmpleadoRequestDTO request) {
 
-        EmpleadoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+        EmpleadoEntity entity = repository.findByIdWithRelations(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
 
         if (!entity.getClave().equals(request.getClave()) && repository.existsByClave(request.getClave())) {
             throw new BadRequestException("Clave ya existe");
         }
 
+        validateTipoRecurso(request.getTipoRecurso());
+
         mapper.updateEntityFromDTO(request, entity);
 
         if (request.getCompaniaId() != null) {
             CompaniaEntity compania = companiaRepository.findById(request.getCompaniaId())
-                .orElseThrow(() -> new ResourceNotFoundException("Compania no encontrada"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Compania no encontrada"));
             entity.setCompania(compania);
         }
 
         if (request.getPerfilId() != null) {
             PerfilEntity perfil = perfilRepository.findById(request.getPerfilId())
-                .orElseThrow(() -> new ResourceNotFoundException("Perfil no encontrado"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Perfil no encontrado"));
             entity.setPerfil(perfil);
         }
 
         entity = repository.save(entity);
+
         return mapper.toResponseDTO(entity);
     }
 
     @Override
     public EmpleadoResponseDTO findById(Long id) {
 
-        EmpleadoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+        EmpleadoEntity entity = repository.findByIdWithRelations(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
 
         return mapper.toResponseDTO(entity);
     }
@@ -92,17 +117,17 @@ public class EmpleadoServiceImpl implements EmpleadoService {
     @Override
     public List<EmpleadoResponseDTO> findAll() {
 
-        return repository.findAll().stream()
-            .filter(e -> "A".equals(e.getEstatus()))
-            .map(mapper::toResponseDTO)
-            .collect(Collectors.toList());
+        return repository.findAllWithRelations().stream() // ✅ AQUÍ ESTÁ LA CLAVE
+                .filter(e -> "A".equals(e.getEstatus()))
+                .map(mapper::toResponseDTO)
+                .toList();
     }
 
     @Override
     public void delete(Long id) {
 
         EmpleadoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
 
         entity.setEstatus("I");
         repository.save(entity);

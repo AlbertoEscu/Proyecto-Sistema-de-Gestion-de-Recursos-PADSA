@@ -30,21 +30,49 @@ public class EmpleadoProyectoServiceImpl implements EmpleadoProyectoService {
     @Override
     public EmpleadoProyectoResponseDTO create(EmpleadoProyectoRequestDTO request) {
 
+        // =========================
+        // VALIDAR CLAVE (ya lo tienes)
+        // =========================
         if (repository.existsByClave(request.getClave())) {
             throw new BadRequestException("Clave ya existe");
         }
 
+        // =========================
+        // VALIDAR DUPLICADO REAL (CLAVE DEL PROBLEMA)
+        // =========================
+        if (repository.existsByEmpleadoIdAndProyectoId(
+                request.getEmpleadoId(),
+                request.getProyectoId())) {
+            throw new BadRequestException(
+                    "El empleado ya está asignado a este proyecto");
+        }
+
+        // =========================
+        // MAPEO
+        // =========================
         EmpleadoProyectoEntity entity = mapper.toEntity(request);
 
+        // =========================
+        // VALIDAR EMPLEADO
+        // =========================
         EmpleadoEntity empleado = empleadoRepository.findById(request.getEmpleadoId())
-            .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+
         entity.setEmpleado(empleado);
 
+        // =========================
+        // VALIDAR PROYECTO
+        // =========================
         ProyectoEntity proyecto = proyectoRepository.findById(request.getProyectoId())
-            .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
+
         entity.setProyecto(proyecto);
 
+        // =========================
+        // GUARDAR
+        // =========================
         entity = repository.save(entity);
+
         return mapper.toResponseDTO(entity);
     }
 
@@ -52,7 +80,7 @@ public class EmpleadoProyectoServiceImpl implements EmpleadoProyectoService {
     public EmpleadoProyectoResponseDTO update(Long id, EmpleadoProyectoRequestDTO request) {
 
         EmpleadoProyectoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("EmpleadoProyecto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("EmpleadoProyecto no encontrado"));
 
         if (!entity.getClave().equals(request.getClave()) && repository.existsByClave(request.getClave())) {
             throw new BadRequestException("Clave ya existe");
@@ -61,11 +89,11 @@ public class EmpleadoProyectoServiceImpl implements EmpleadoProyectoService {
         mapper.updateEntityFromDTO(request, entity);
 
         EmpleadoEntity empleado = empleadoRepository.findById(request.getEmpleadoId())
-            .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
         entity.setEmpleado(empleado);
 
         ProyectoEntity proyecto = proyectoRepository.findById(request.getProyectoId())
-            .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
         entity.setProyecto(proyecto);
 
         entity = repository.save(entity);
@@ -75,8 +103,8 @@ public class EmpleadoProyectoServiceImpl implements EmpleadoProyectoService {
     @Override
     public EmpleadoProyectoResponseDTO findById(Long id) {
 
-        EmpleadoProyectoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("EmpleadoProyecto no encontrado"));
+        EmpleadoProyectoEntity entity = repository.findByIdWithRelations(id)
+                .orElseThrow(() -> new ResourceNotFoundException("EmpleadoProyecto no encontrado"));
 
         return mapper.toResponseDTO(entity);
     }
@@ -84,17 +112,17 @@ public class EmpleadoProyectoServiceImpl implements EmpleadoProyectoService {
     @Override
     public List<EmpleadoProyectoResponseDTO> findAll() {
 
-        return repository.findAll().stream()
-            .filter(e -> "A".equals(e.getEstatus()))
-            .map(mapper::toResponseDTO)
-            .collect(Collectors.toList());
+        return repository.findAllActivosWithRelations()
+                .stream()
+                .map(mapper::toResponseDTO)
+                .toList();
     }
 
     @Override
     public void delete(Long id) {
 
         EmpleadoProyectoEntity entity = repository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException("EmpleadoProyecto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("EmpleadoProyecto no encontrado"));
 
         entity.setEstatus("I");
         repository.save(entity);

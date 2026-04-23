@@ -20,7 +20,7 @@ public class EmpleadoResponseDTO {
     private String telefono;
     private String email;
     private String direccion;
-    private Boolean tipoRecurso;
+    private String tipoRecurso;
     private String nss;
     private LocalDate fechaAlta;
     private LocalDate fechaBaja;
