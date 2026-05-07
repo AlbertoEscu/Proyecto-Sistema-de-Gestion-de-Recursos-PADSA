@@ -20,6 +20,7 @@ import java.time.LocalDate;
 @EqualsAndHashCode(callSuper = true)
 public class EmpleadoEntity extends BaseEntity {
 
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "compania_id", nullable = false)
     private CompaniaEntity compania;

@@ -28,7 +28,6 @@ public interface UsuarioMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "updatedBy", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     UsuarioEntity toEntity(UsuarioRequestDTO dto);
 
     /**
@@ -46,6 +45,6 @@ public interface UsuarioMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "updatedBy", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     void updateEntityFromDTO(UsuarioRequestDTO dto, @MappingTarget UsuarioEntity entity);
 }
+

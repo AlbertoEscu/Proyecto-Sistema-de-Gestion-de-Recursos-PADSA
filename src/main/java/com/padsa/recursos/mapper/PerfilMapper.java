@@ -13,7 +13,6 @@ public interface PerfilMapper {
     PerfilResponseDTO toResponseDTO(PerfilEntity entity);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
@@ -21,7 +20,6 @@ public interface PerfilMapper {
     PerfilEntity toEntity(PerfilRequestDTO requestDTO);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)

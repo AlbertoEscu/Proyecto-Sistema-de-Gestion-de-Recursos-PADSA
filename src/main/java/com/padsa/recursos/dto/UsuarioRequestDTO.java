@@ -1,6 +1,7 @@
 package com.padsa.recursos.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -33,4 +34,9 @@ public class UsuarioRequestDTO {
 
     @Size(max = 20)
     private String rol = "USER";
+
+    @NotBlank
+    @Pattern(regexp = "A|I", message = "El estatus debe ser 'A' o 'I'")
+    private String estatus;
 }
+

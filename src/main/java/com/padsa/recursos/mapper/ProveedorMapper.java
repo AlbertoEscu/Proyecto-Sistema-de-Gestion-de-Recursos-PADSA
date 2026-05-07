@@ -15,7 +15,6 @@ public interface ProveedorMapper {
     ProveedorResponseDTO toResponseDTO(ProveedorEntity entity);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
@@ -24,7 +23,6 @@ public interface ProveedorMapper {
     ProveedorEntity toEntity(ProveedorRequestDTO requestDTO);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)

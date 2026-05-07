@@ -3,6 +3,7 @@ package com.padsa.recursos.dto;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 @Data
@@ -30,4 +31,8 @@ public class ClienteRequestDTO {
 
     @Size(max = 20)
     private String telefono;
+
+    @NotBlank
+    @Pattern(regexp = "A|I", message = "El estatus debe ser 'A' o 'I'")
+    private String estatus;
 }

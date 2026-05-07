@@ -12,4 +12,6 @@ public interface PerfilRepository extends JpaRepository<PerfilEntity, Long> {
     Optional<PerfilEntity> findByClave(String clave);
 
     boolean existsByClave(String clave);
+
+    long countByEstatus(String estatus);
 }

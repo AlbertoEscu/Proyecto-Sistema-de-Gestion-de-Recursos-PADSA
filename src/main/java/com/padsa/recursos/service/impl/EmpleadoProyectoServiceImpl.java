@@ -52,6 +52,10 @@ public class EmpleadoProyectoServiceImpl implements EmpleadoProyectoService {
         // =========================
         EmpleadoProyectoEntity entity = mapper.toEntity(request);
 
+        if (entity.getEstatus() == null) {
+            entity.setEstatus("A");
+        }
+
         // =========================
         // VALIDAR EMPLEADO
         // =========================
@@ -129,3 +133,5 @@ public class EmpleadoProyectoServiceImpl implements EmpleadoProyectoService {
     }
 
 }
+
+

@@ -57,6 +57,10 @@ public class EmpleadoServiceImpl implements EmpleadoService {
 
         EmpleadoEntity entity = mapper.toEntity(request);
 
+        if (entity.getEstatus() == null) {
+            entity.setEstatus("A");
+        }
+
         if (request.getCompaniaId() != null) {
             CompaniaEntity compania = companiaRepository.findById(request.getCompaniaId())
                     .orElseThrow(() -> new ResourceNotFoundException("Compania no encontrada"));
@@ -134,3 +138,5 @@ public class EmpleadoServiceImpl implements EmpleadoService {
     }
 
 }
+
+

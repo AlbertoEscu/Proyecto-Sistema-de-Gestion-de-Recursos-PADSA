@@ -33,6 +33,10 @@ public class PerfilServiceImpl implements PerfilService {
 
         PerfilEntity entity = mapper.toEntity(request);
 
+        if (entity.getEstatus() == null) {
+            entity.setEstatus("A");
+        }
+
         entity = repository.save(entity);
 
         return mapper.toResponseDTO(entity);
@@ -98,3 +102,5 @@ public class PerfilServiceImpl implements PerfilService {
     }
 
 }
+
+

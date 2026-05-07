@@ -86,3 +86,4 @@ public interface HorasMesRecursoRepository extends JpaRepository<HorasMesRecurso
                         @Param("mes") short mes,
                         @Param("anio") short anio);
 }
+

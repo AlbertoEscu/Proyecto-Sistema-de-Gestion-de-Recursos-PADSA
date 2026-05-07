@@ -15,6 +15,8 @@ public interface TarifaRepository extends JpaRepository<TarifaEntity, Long> {
 
         boolean existsByClave(String clave);
 
+        long countByEstatus(String estatus);
+
         @Query("""
                         SELECT t FROM TarifaEntity t
                         JOIN FETCH t.proyecto
@@ -33,3 +35,4 @@ public interface TarifaRepository extends JpaRepository<TarifaEntity, Long> {
 
         Optional<TarifaEntity> findByEmpleado_IdAndProyecto_Id(Long empleadoId, Long proyectoId);
 }
+

@@ -1,5 +1,6 @@
 package com.padsa.recursos.service.impl;
 
+import com.padsa.recursos.dto.ExcelProcessingResultDTO;
 import com.padsa.recursos.dto.HorasMesRecursoRequestDTO;
 import com.padsa.recursos.dto.HorasMesRecursoResponseDTO;
 import com.padsa.recursos.exception.BadRequestException;
@@ -14,10 +15,7 @@ import com.padsa.recursos.repository.HorasMesRecursoSpecification;
 import com.padsa.recursos.repository.ProyectoRepository;
 import com.padsa.recursos.service.ExcelReaderService;
 import com.padsa.recursos.service.HorasMesRecursoService;
-
 import jakarta.persistence.criteria.JoinType;
-
-import com.padsa.recursos.service.HorasMesRecursoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
@@ -51,6 +49,10 @@ public class HorasMesRecursoServiceImpl implements HorasMesRecursoService {
 
         // Map DTO to entity
         HorasMesRecursoEntity entity = mapper.toEntity(request);
+
+        if (entity.getEstatus() == null) {
+            entity.setEstatus("A");
+        }
 
         // Load and set foreign key entities
         if (request.getEmpleadoId() != null) {
@@ -162,20 +164,38 @@ public class HorasMesRecursoServiceImpl implements HorasMesRecursoService {
         }
 
         try {
-            List<HorasMesRecursoEntity> entities = excelReaderService.readExcelFile(file);
+            // Read Excel with enhanced processing information
+            ExcelProcessingResultDTO processingResult = excelReaderService.readExcelFile(file);
+            List<HorasMesRecursoEntity> entities = processingResult.getEntities();
+
+            log.info("📊 Procesamiento de archivo: {}", processingResult.getSummary());
+
+            // Return early if no valid records
             if (entities.isEmpty()) {
-                return "No se importaron registros del archivo";
+                String message = String.format(
+                        "❌ Archivo '%s' sin registros válidos. Total: %d, Procesados: %d, Ignorados: %d",
+                        file.getOriginalFilename(),
+                        processingResult.getTotalRows(),
+                        processingResult.getSuccessfulRows(),
+                        processingResult.getSkippedRows()
+                );
+                log.warn(message);
+                if (!processingResult.getErrors().isEmpty()) {
+                    log.warn("Errores encontrados:");
+                    processingResult.getErrors().forEach(err -> log.warn("  • {}", err));
+                }
+                return message;
             }
 
             // Validate all entities belong to the same employee
             if (entities.stream().anyMatch(e -> e.getEmpleado() == null)) {
-                throw new BadRequestException("Todos los registros deben tener un empleado asignado");
+                throw new BadRequestException("Validación fallida: Todos los registros deben tener un empleado asignado");
             }
 
             Long empleadoId = entities.get(0).getEmpleado().getId();
             boolean allSameEmpleado = entities.stream().allMatch(e -> e.getEmpleado().getId().equals(empleadoId));
             if (!allSameEmpleado) {
-                throw new BadRequestException("Todos los registros deben pertenecer al mismo empleado");
+                throw new BadRequestException("Validación fallida: Todos los registros deben pertenecer al mismo empleado");
             }
 
             // Calculate date range
@@ -188,20 +208,27 @@ public class HorasMesRecursoServiceImpl implements HorasMesRecursoService {
                     .max(LocalDate::compareTo)
                     .orElseThrow(() -> new BadRequestException("No se encontraron fechas válidas"));
 
-            // Delete existing records
+            // Delete existing records for this period
             repository.deleteByEmpleadoAndFechaRange(empleadoId, minFecha, maxFecha);
 
-            // Save all entities
+            // Save all validated entities
             List<HorasMesRecursoEntity> savedEntities = repository.saveAll(entities);
-            // 🔥 SOLO DISPARA ORQUESTACIÓN
-            reporteOrchestratorService.procesarPipeline(
-                    empleadoId,
+            
+            // Trigger orchestrator pipeline
+            reporteOrchestratorService.procesarPipeline(empleadoId, minFecha, maxFecha);
+
+            String successMessage = String.format(
+                    "✅ Importación exitosa: %d registros guardados | Período: %s a %s | %s",
+                    savedEntities.size(),
                     minFecha,
-                    maxFecha);
-            return "Se importaron exitosamente " + savedEntities.size() + " registros del archivo "
-                    + file.getOriginalFilename();
+                    maxFecha,
+                    processingResult.getSummary()
+            );
+            log.info(successMessage);
+            return successMessage;
+
         } catch (IOException e) {
-            log.error("Error reading Excel file: {}", file.getOriginalFilename(), e);
+            log.error("❌ Error al leer archivo Excel: {}", file.getOriginalFilename(), e);
             throw new BadRequestException("Error al leer el archivo Excel: " + e.getMessage());
         }
     }
@@ -213,71 +240,101 @@ public class HorasMesRecursoServiceImpl implements HorasMesRecursoService {
         }
 
         int totalImported = 0;
-        StringBuilder message = new StringBuilder();
+        int totalProcessed = 0;
+        int totalSkipped = 0;
+        StringBuilder details = new StringBuilder();
 
         for (MultipartFile file : files) {
             if (file == null || file.isEmpty()) {
-                message.append("Archivo vacío omitido. ");
+                details.append("\n⚠️  ").append(file != null ? file.getOriginalFilename() : "Unknown")
+                        .append(": archivo vacío omitido");
                 continue;
             }
 
             try {
-                List<HorasMesRecursoEntity> entities = excelReaderService.readExcelFile(file);
-                if (!entities.isEmpty()) {
-                    // Validate all entities belong to the same employee
-                    if (entities.stream().anyMatch(e -> e.getEmpleado() == null)) {
-                        message.append("Archivo ").append(file.getOriginalFilename())
-                                .append(" tiene registros sin empleado asignado. ");
-                        continue;
-                    }
+                // Read Excel with enhanced processing information
+                ExcelProcessingResultDTO processingResult = excelReaderService.readExcelFile(file);
+                List<HorasMesRecursoEntity> entities = processingResult.getEntities();
 
-                    Long empleadoId = entities.get(0).getEmpleado().getId();
-                    boolean allSameEmpleado = entities.stream()
-                            .allMatch(e -> e.getEmpleado().getId().equals(empleadoId));
-                    if (!allSameEmpleado) {
-                        message.append("Archivo ").append(file.getOriginalFilename())
-                                .append(" tiene registros de diferentes empleados. ");
-                        continue;
-                    }
+                totalProcessed += processingResult.getTotalRows();
+                totalSkipped += processingResult.getSkippedRows();
 
-                    // Calculate date range
-                    LocalDate minFecha = entities.stream()
-                            .map(HorasMesRecursoEntity::getFecha)
-                            .min(LocalDate::compareTo)
-                            .orElse(null);
-                    if (minFecha == null) {
-                        message.append("Archivo ").append(file.getOriginalFilename())
-                                .append(" no tiene fechas válidas. ");
-                        continue;
-                    }
+                details.append("\n📄 ").append(file.getOriginalFilename()).append(": ")
+                        .append(processingResult.getSummary());
 
-                    LocalDate maxFecha = entities.stream()
-                            .map(HorasMesRecursoEntity::getFecha)
-                            .max(LocalDate::compareTo)
-                            .orElse(null);
-
-                    // Delete existing records
-                    repository.deleteByEmpleadoAndFechaRange(empleadoId, minFecha, maxFecha);
-
-                    List<HorasMesRecursoEntity> savedEntities = repository.saveAll(entities);
-                    // 🔥 SOLO DISPARA ORQUESTACIÓN
-                    reporteOrchestratorService.procesarPipeline(
-                            empleadoId,
-                            minFecha,
-                            maxFecha);
-                    totalImported += savedEntities.size();
-                    message.append(savedEntities.size()).append(" registros del archivo ")
-                            .append(file.getOriginalFilename()).append(". ");
-                } else {
-                    message.append("Sin registros válidos en ").append(file.getOriginalFilename()).append(". ");
+                if (entities.isEmpty()) {
+                    log.warn("Archivo {} sin registros válidos", file.getOriginalFilename());
+                    continue;
                 }
+
+                // Validate all entities belong to the same employee
+                if (entities.stream().anyMatch(e -> e.getEmpleado() == null)) {
+                    details.append(" [⚠️ Validación: registros sin empleado]");
+                    log.warn("Archivo {} tiene registros sin empleado asignado", file.getOriginalFilename());
+                    continue;
+                }
+
+                Long empleadoId = entities.get(0).getEmpleado().getId();
+                boolean allSameEmpleado = entities.stream()
+                        .allMatch(e -> e.getEmpleado().getId().equals(empleadoId));
+                if (!allSameEmpleado) {
+                    details.append(" [⚠️ Validación: múltiples empleados]");
+                    log.warn("Archivo {} tiene registros de diferentes empleados", file.getOriginalFilename());
+                    continue;
+                }
+
+                // Calculate date range
+                LocalDate minFecha = entities.stream()
+                        .map(HorasMesRecursoEntity::getFecha)
+                        .min(LocalDate::compareTo)
+                        .orElse(null);
+                if (minFecha == null) {
+                    details.append(" [⚠️ Validación: sin fechas válidas]");
+                    log.warn("Archivo {} no tiene fechas válidas", file.getOriginalFilename());
+                    continue;
+                }
+
+                LocalDate maxFecha = entities.stream()
+                        .map(HorasMesRecursoEntity::getFecha)
+                        .max(LocalDate::compareTo)
+                        .orElse(null);
+
+                // Delete existing records for this period
+                repository.deleteByEmpleadoAndFechaRange(empleadoId, minFecha, maxFecha);
+
+                // Save validated entities
+                List<HorasMesRecursoEntity> savedEntities = repository.saveAll(entities);
+                
+                // Trigger orchestrator pipeline
+                reporteOrchestratorService.procesarPipeline(empleadoId, minFecha, maxFecha);
+                
+                totalImported += savedEntities.size();
+                details.append(" [✅ ").append(savedEntities.size()).append(" guardados]");
+                log.info("Archivo {} importado exitosamente: {} registros", file.getOriginalFilename(), savedEntities.size());
+
             } catch (IOException e) {
-                log.error("Error reading Excel file: {}", file.getOriginalFilename(), e);
-                message.append("Error al leer ").append(file.getOriginalFilename()).append(": ").append(e.getMessage())
-                        .append(". ");
+                log.error("Error al leer archivo Excel: {}", file.getOriginalFilename(), e);
+                details.append("\n❌ ").append(file.getOriginalFilename())
+                        .append(": Error al leer archivo - ").append(e.getMessage());
             }
         }
 
-        return "Se importaron exitosamente " + totalImported + " registros en total. " + message.toString();
+        String summary = String.format(
+                "✅ Importación completada:\n" +
+                "   • Total procesado: %d filas\n" +
+                "   • Registros guardados: %d\n" +
+                "   • Registros ignorados: %d\n" +
+                "   • Tasa de éxito: %.1f%%\n" +
+                "Detalles por archivo:%s",
+                totalProcessed,
+                totalImported,
+                totalSkipped,
+                totalProcessed > 0 ? (100.0 * (totalProcessed - totalSkipped) / totalProcessed) : 0,
+                details.toString()
+        );
+        log.info(summary);
+        return summary;
     }
 }
+
+

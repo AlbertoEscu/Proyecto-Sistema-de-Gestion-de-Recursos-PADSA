@@ -15,7 +15,6 @@ public interface ProyectoMapper {
     ProyectoResponseDTO toResponseDTO(ProyectoEntity entity);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
@@ -24,7 +23,6 @@ public interface ProyectoMapper {
     ProyectoEntity toEntity(ProyectoRequestDTO requestDTO);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)

@@ -80,4 +80,8 @@ public class HorasMesRecursoRequestDTO {
 
     @Size(max = 500)
     private String comentarios;
+
+    @NotBlank
+    @Pattern(regexp = "A|I", message = "El estatus debe ser 'A' o 'I'")
+    private String estatus;
 }

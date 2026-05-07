@@ -33,6 +33,10 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         ProyectoEntity entity = mapper.toEntity(request);
 
+        if (entity.getEstatus() == null) {
+            entity.setEstatus("A");
+        }
+
         if (request.getClienteId() != null) {
             ClienteEntity cliente = clienteRepository.findById(request.getClienteId())
                     .orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado"));
@@ -104,3 +108,5 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
 }
+
+

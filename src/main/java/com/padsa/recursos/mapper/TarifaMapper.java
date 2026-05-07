@@ -29,7 +29,6 @@ public interface TarifaMapper {
      * Ignora campos de auditoría y relaciones (se asignan en el servicio)
      */
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
@@ -45,7 +44,6 @@ public interface TarifaMapper {
      * Mantiene campos de auditoría y relaciones sin cambios
      */
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)

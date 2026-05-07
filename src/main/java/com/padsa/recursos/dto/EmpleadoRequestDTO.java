@@ -48,4 +48,8 @@ public class EmpleadoRequestDTO {
     private LocalDate fechaAlta;
 
     private LocalDate fechaBaja;
+
+    @NotBlank
+    @Pattern(regexp = "A|I", message = "El estatus debe ser 'A' o 'I'")
+    private String estatus;
 }

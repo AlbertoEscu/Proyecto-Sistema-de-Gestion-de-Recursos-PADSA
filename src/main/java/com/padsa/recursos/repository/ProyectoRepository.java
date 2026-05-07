@@ -17,6 +17,8 @@ public interface ProyectoRepository extends JpaRepository<ProyectoEntity, Long> 
 
     boolean existsByClave(String clave);
 
+    long countByEstatus(String estatus);
+
     Optional<ProyectoEntity> findByNombreIgnoreCase(String nombre);
 
     @Query("""

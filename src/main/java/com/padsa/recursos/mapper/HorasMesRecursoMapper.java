@@ -18,7 +18,6 @@ public interface HorasMesRecursoMapper {
     HorasMesRecursoResponseDTO toResponseDTO(HorasMesRecursoEntity entity);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
@@ -28,7 +27,6 @@ public interface HorasMesRecursoMapper {
     HorasMesRecursoEntity toEntity(HorasMesRecursoRequestDTO requestDTO);
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)

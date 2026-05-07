@@ -34,3 +34,4 @@ public void procesarPipeline(Long empleadoId, LocalDate minFecha, LocalDate maxF
 }
 
 }
+

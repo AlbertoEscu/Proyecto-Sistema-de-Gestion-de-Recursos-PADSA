@@ -23,8 +23,6 @@ public interface ReporteMensualMapper {
     // =========================
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "clave", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
-
     @Mapping(target = "empleado", ignore = true)
     @Mapping(target = "proyecto", ignore = true)
 
@@ -56,8 +54,6 @@ public interface ReporteMensualMapper {
     // =========================
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "clave", ignore = true)
-    @Mapping(target = "estatus", ignore = true)
-
     @Mapping(target = "empleado", ignore = true)
     @Mapping(target = "proyecto", ignore = true)
 

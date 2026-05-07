@@ -12,4 +12,6 @@ public interface ClienteRepository extends JpaRepository<ClienteEntity, Long> {
     Optional<ClienteEntity> findByClave(String clave);
 
     boolean existsByClave(String clave);
+
+    long countByEstatus(String estatus);
 }

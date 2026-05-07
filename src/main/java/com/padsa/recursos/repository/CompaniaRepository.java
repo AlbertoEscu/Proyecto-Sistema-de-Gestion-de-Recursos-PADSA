@@ -16,6 +16,8 @@ public interface CompaniaRepository extends JpaRepository<CompaniaEntity, Long> 
 
     boolean existsByClave(String clave);
 
+    long countByEstatus(String estatus);
+
     @Query("""
                 SELECT new com.padsa.recursos.dto.CompaniaCatalogoDTO(c.id, c.clave)
                 FROM CompaniaEntity c

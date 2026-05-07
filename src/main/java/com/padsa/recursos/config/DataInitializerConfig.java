@@ -17,38 +17,50 @@ public class DataInitializerConfig {
     private final PasswordEncoder passwordEncoder;
 
     @Bean
-    public CommandLineRunner initializeData(UsuarioRepository usuarioRepository) {
+public CommandLineRunner initializeData(UsuarioRepository usuarioRepository) {
 
-        return args -> {
+    return args -> {
 
-            if (!usuarioRepository.existsByUsername("admin")) {
+        // 🔹 ADMIN
+        if (!usuarioRepository.existsByUsername("admin")) {
 
-                UsuarioEntity admin = new UsuarioEntity();
+            UsuarioEntity admin = new UsuarioEntity();
+            admin.setClave("admin-001");
+            admin.setUsername("admin");
+            admin.setPassword(passwordEncoder.encode("1234"));
+            admin.setNombre("Administrador");
+            admin.setRol("ADMIN");
+            admin.setEstatus("A");
 
-                admin.setClave("admin-001");
+            usuarioRepository.save(admin);
 
-                admin.setUsername("admin");
+            log.info("✅ Usuario ADMIN creado");
 
-                admin.setPassword(passwordEncoder.encode("1234"));
+        } else {
+            log.info("ℹ️ Usuario admin ya existe");
+        }
 
-                admin.setNombre("Admin");
 
-                admin.setRol("ADMIN");
+        // 🔹 USER
+        if (!usuarioRepository.existsByUsername("user")) {
 
-                admin.setEstatus("A");
+            UsuarioEntity user = new UsuarioEntity();
+            user.setClave("user-001");
+            user.setUsername("user");
+            user.setPassword(passwordEncoder.encode("1234"));
+            user.setNombre("Usuario General");
+            user.setRol("USER");
+            user.setEstatus("A");
 
-                usuarioRepository.save(admin);
+            usuarioRepository.save(user);
 
-                log.info("Usuario admin creado exitosamente");
+            log.info("✅ Usuario USER creado");
 
-            } else {
+        } else {
+            log.info("ℹ️ Usuario user ya existe");
+        }
 
-                log.info("Usuario admin ya existe");
-
-            }
-
-        };
-
-    }
+    };
+}
 
 }

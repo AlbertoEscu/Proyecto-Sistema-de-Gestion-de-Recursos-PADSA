@@ -36,6 +36,10 @@ public class TarifaServiceImpl implements TarifaService {
 
         TarifaEntity entity = mapper.toEntity(request);
 
+        if (entity.getEstatus() == null) {
+            entity.setEstatus("A");
+        }
+
         if (request.getProyectoId() != null) {
             ProyectoEntity proyecto = proyectoRepository.findById(request.getProyectoId())
                     .orElseThrow(() -> new ResourceNotFoundException("Proyecto no encontrado"));
@@ -110,3 +114,5 @@ public class TarifaServiceImpl implements TarifaService {
         repository.save(entity);
     }
 }
+
+

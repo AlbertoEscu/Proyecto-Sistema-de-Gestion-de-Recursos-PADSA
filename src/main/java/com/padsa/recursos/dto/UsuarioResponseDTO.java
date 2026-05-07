@@ -35,3 +35,4 @@ public class UsuarioResponseDTO {
 
     private String updatedBy;
 }
+

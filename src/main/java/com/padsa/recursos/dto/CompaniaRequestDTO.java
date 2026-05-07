@@ -3,6 +3,7 @@ package com.padsa.recursos.dto;
 import lombok.Data;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 @Data
@@ -21,4 +22,8 @@ public class CompaniaRequestDTO {
 
     @Size(max = 200)
     private String direccionFiscal;
+
+    @NotBlank
+    @Pattern(regexp = "A|I", message = "El estatus debe ser 'A' o 'I'")
+    private String estatus;
 }
