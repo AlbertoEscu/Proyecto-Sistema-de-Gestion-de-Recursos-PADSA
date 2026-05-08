@@ -6,11 +6,11 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
   datasource:
-    url: jdbc:postgresql://postgres:5432/devdb
-    username: devuser
-    password: devpass
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
   jackson:
     time-zone: America/Mexico_City
 
