@@ -11,6 +11,7 @@ import com.padsa.recursos.model.entity.PerfilEntity;
 import com.padsa.recursos.repository.CompaniaRepository;
 import com.padsa.recursos.repository.EmpleadoRepository;
 import com.padsa.recursos.repository.PerfilRepository;
+import com.padsa.recursos.repository.ValesRepository;
 import com.padsa.recursos.service.EmpleadoService;
 
 import jakarta.transaction.Transactional;
@@ -27,6 +28,7 @@ public class EmpleadoServiceImpl implements EmpleadoService {
     private final EmpleadoRepository repository;
     private final CompaniaRepository companiaRepository;
     private final PerfilRepository perfilRepository;
+    private final ValesRepository valesRepository;
     private final EmpleadoMapper mapper;
 
     private static final String[] TIPOS_RECURSO_VALIDOS = { "Administrativo", "Tecnico" };
@@ -44,6 +46,15 @@ public class EmpleadoServiceImpl implements EmpleadoService {
                 throw new BadRequestException("tipoRecurso debe ser 'Administrativo' o 'Tecnico'");
             }
         }
+    }
+
+    private EmpleadoResponseDTO enrichEmpleadoResponseDTO(EmpleadoResponseDTO dto, Long empleadoId) {
+        // Cargar el número de tarjeta del último vale activo del empleado
+        valesRepository.findByEmpleadoId(empleadoId).stream()
+            .filter(v -> "A".equals(v.getEstatus()))
+            .findFirst()
+            .ifPresent(vale -> dto.setNumeroTarjeta(vale.getNumeroTarjeta()));
+        return dto;
     }
 
     @Override
@@ -74,7 +85,8 @@ public class EmpleadoServiceImpl implements EmpleadoService {
         }
 
         entity = repository.save(entity);
-        return mapper.toResponseDTO(entity);
+        EmpleadoResponseDTO response = mapper.toResponseDTO(entity);
+        return enrichEmpleadoResponseDTO(response, entity.getId());
     }
 
     @Transactional
@@ -106,7 +118,8 @@ public class EmpleadoServiceImpl implements EmpleadoService {
 
         entity = repository.save(entity);
 
-        return mapper.toResponseDTO(entity);
+        EmpleadoResponseDTO response = mapper.toResponseDTO(entity);
+        return enrichEmpleadoResponseDTO(response, entity.getId());
     }
 
     @Override
@@ -115,7 +128,8 @@ public class EmpleadoServiceImpl implements EmpleadoService {
         EmpleadoEntity entity = repository.findByIdWithRelations(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Empleado no encontrado"));
 
-        return mapper.toResponseDTO(entity);
+        EmpleadoResponseDTO response = mapper.toResponseDTO(entity);
+        return enrichEmpleadoResponseDTO(response, id);
     }
 
     @Override
@@ -124,6 +138,7 @@ public class EmpleadoServiceImpl implements EmpleadoService {
         return repository.findAllWithRelations().stream() // ✅ AQUÍ ESTÁ LA CLAVE
                 .filter(e -> "A".equals(e.getEstatus()))
                 .map(mapper::toResponseDTO)
+                .map(dto -> enrichEmpleadoResponseDTO(dto, dto.getId()))
                 .toList();
     }
 

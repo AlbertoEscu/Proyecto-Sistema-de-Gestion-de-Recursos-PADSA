@@ -58,4 +58,16 @@ public class EmpleadoEntity extends BaseEntity {
 
     @Column(name = "fecha_baja")
     private LocalDate fechaBaja;
+
+    @Column(name = "banco", length = 100)
+    private String banco;
+
+    @Column(name = "clave_bancaria", length = 50, unique = true)
+    private String claveBancaria;
+
+    @Column(name = "salario_mensual", precision = 10, scale = 2)
+    private java.math.BigDecimal salarioMensual;
+
+    @Column(name = "salario_diario_integrado", precision = 10, scale = 2)
+    private java.math.BigDecimal salarioDiarioIntegrado;
 }

@@ -14,6 +14,7 @@ public interface EmpleadoMapper {
     @Mapping(target = "companiaClave", source = "compania.clave")
     @Mapping(target = "perfilId", source = "perfil.id")
     @Mapping(target = "perfilClave", source = "perfil.clave")
+    @Mapping(target = "numeroTarjeta", ignore = true)
     EmpleadoResponseDTO toResponseDTO(EmpleadoEntity entity);
 
     @Mapping(target = "id", ignore = true)

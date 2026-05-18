@@ -5,6 +5,7 @@ import lombok.Data;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 
 @Data
 public class ClienteRequestDTO {
@@ -32,7 +33,18 @@ public class ClienteRequestDTO {
     @Size(max = 20)
     private String telefono;
 
+    @Size(max = 50)
+    private String numeroContrato;
+
+    @Size(max = 100)
+    private String vigenciaContrato;
+
+    private LocalDate fechaInicioContrato;
+
+    private LocalDate fechaFinContrato;
+
     @NotBlank
     @Pattern(regexp = "A|I", message = "El estatus debe ser 'A' o 'I'")
     private String estatus;
 }
+

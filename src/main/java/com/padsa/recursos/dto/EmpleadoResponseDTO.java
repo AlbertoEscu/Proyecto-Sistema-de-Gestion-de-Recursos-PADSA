@@ -2,6 +2,7 @@ package com.padsa.recursos.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -24,6 +25,11 @@ public class EmpleadoResponseDTO {
     private String nss;
     private LocalDate fechaAlta;
     private LocalDate fechaBaja;
+    private String banco;
+    private String claveBancaria;
+    private BigDecimal salarioMensual;
+    private BigDecimal salarioDiarioIntegrado;
+    private String numeroTarjeta;
     private String estatus;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

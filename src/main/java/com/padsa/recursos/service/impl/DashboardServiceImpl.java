@@ -4,6 +4,7 @@ import com.padsa.recursos.dto.DashboardKpisResponseDTO;
 import com.padsa.recursos.repository.ClienteRepository;
 import com.padsa.recursos.repository.CompaniaRepository;
 import com.padsa.recursos.repository.EmpleadoRepository;
+import com.padsa.recursos.repository.EquiposRepository;
 import com.padsa.recursos.repository.PerfilRepository;
 import com.padsa.recursos.repository.ProyectoRepository;
 import com.padsa.recursos.repository.TarifaRepository;
@@ -21,6 +22,7 @@ public class DashboardServiceImpl implements DashboardService {
     private final ProyectoRepository proyectoRepository;
     private final CompaniaRepository companiaRepository;
     private final TarifaRepository tarifaRepository;
+    private final EquiposRepository equiposRepository;
 
     @Override
     public DashboardKpisResponseDTO getKpis() {
@@ -31,6 +33,7 @@ public class DashboardServiceImpl implements DashboardService {
                 .proyectos(proyectoRepository.countByEstatus("A"))
                 .companias(companiaRepository.countByEstatus("A"))
                 .tarifas(tarifaRepository.countByEstatus("A"))
+                .equipos(equiposRepository.countByEstatus("A"))
                 .build();
     }
 }

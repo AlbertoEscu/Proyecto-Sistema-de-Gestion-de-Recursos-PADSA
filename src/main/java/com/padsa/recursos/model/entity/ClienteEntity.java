@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.time.LocalDate;
+
 @Entity
 @Table(name = "clientes", indexes = {
     @Index(name = "idx_cli_estatus", columnList = "estatus")
@@ -34,4 +36,17 @@ public class ClienteEntity extends BaseEntity {
 
     @Column(name = "telefono", length = 20)
     private String telefono;
+
+    @Column(name = "numero_contrato", length = 50)
+    private String numeroContrato;
+
+    @Column(name = "vigencia_contrato", length = 100)
+    private String vigenciaContrato;
+
+    @Column(name = "fecha_inicio_contrato")
+    private LocalDate fechaInicioContrato;
+
+    @Column(name = "fecha_fin_contrato")
+    private LocalDate fechaFinContrato;
 }
+

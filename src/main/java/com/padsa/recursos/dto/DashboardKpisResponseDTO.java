@@ -17,5 +17,6 @@ public class DashboardKpisResponseDTO {
     private Long proyectos;
     private Long companias;
     private Long tarifas;
+    private Long equipos;
 }
 

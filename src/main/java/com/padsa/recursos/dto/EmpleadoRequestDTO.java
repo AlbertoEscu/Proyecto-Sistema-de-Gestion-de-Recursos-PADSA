@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
@@ -48,6 +49,16 @@ public class EmpleadoRequestDTO {
     private LocalDate fechaAlta;
 
     private LocalDate fechaBaja;
+
+    @Size(max = 100)
+    private String banco;
+
+    @Size(max = 50)
+    private String claveBancaria;
+
+    private BigDecimal salarioMensual;
+
+    private BigDecimal salarioDiarioIntegrado;
 
     @NotBlank
     @Pattern(regexp = "A|I", message = "El estatus debe ser 'A' o 'I'")
