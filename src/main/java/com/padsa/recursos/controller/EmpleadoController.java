@@ -1,5 +1,6 @@
 package com.padsa.recursos.controller;
 
+import com.padsa.recursos.dto.EmpleadoCatalogoDTO;
 import com.padsa.recursos.dto.EmpleadoRequestDTO;
 import com.padsa.recursos.dto.EmpleadoResponseDTO;
 import com.padsa.recursos.service.EmpleadoService;
@@ -52,6 +53,12 @@ public class EmpleadoController {
 
         return ResponseEntity.ok(response);
 
+    }
+
+    @GetMapping("/catalogo")
+    public ResponseEntity<List<EmpleadoCatalogoDTO>> catalogo() {
+        List<EmpleadoCatalogoDTO> response = service.findCatalogo();
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{id}")

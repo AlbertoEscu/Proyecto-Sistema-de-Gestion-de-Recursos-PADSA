@@ -1,5 +1,6 @@
 package com.padsa.recursos.repository;
 
+import com.padsa.recursos.dto.EmpleadoCatalogoDTO;
 import com.padsa.recursos.model.entity.EmpleadoEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -28,6 +29,13 @@ public interface EmpleadoRepository extends JpaRepository<EmpleadoEntity, Long> 
     boolean existsByClave(String clave);
 
     long countByEstatus(String estatus);
+
+    @Query("""
+                SELECT new com.padsa.recursos.dto.EmpleadoCatalogoDTO(e.id, e.clave, e.nombreCompleto)
+                FROM EmpleadoEntity e
+                WHERE e.estatus = 'A'
+            """)
+    List<EmpleadoCatalogoDTO> findCatalogo();
 
     @Query("""
                 SELECT e FROM EmpleadoEntity e

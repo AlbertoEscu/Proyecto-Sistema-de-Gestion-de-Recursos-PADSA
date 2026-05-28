@@ -183,3 +183,45 @@ VALUES (
     'system'
 )
 ON CONFLICT (ep_id) DO NOTHING;
+
+INSERT INTO regimenes_fiscales (
+    estatus,
+    created_at,
+    regimen_fiscal_id,
+    updated_at,
+    created_by,
+    regimen_fiscal_clave,
+    updated_by,
+    descripcion
+)
+VALUES (
+    'A',
+    CURRENT_TIMESTAMP,
+    1,
+    CURRENT_TIMESTAMP,
+    'admin',
+    'HONORARIOS',
+    'admin',
+    'Servicios Profesionales / Honorarios'
+);
+
+INSERT INTO regimenes_fiscales (
+    estatus,
+    created_at,
+    regimen_fiscal_id,
+    updated_at,
+    created_by,
+    regimen_fiscal_clave,
+    updated_by,
+    descripcion
+)
+VALUES (
+    'A',
+    CURRENT_TIMESTAMP,
+    2,
+    CURRENT_TIMESTAMP,
+    'admin',
+    'RESICO',
+    'admin',
+    'Régimen Simplificado de Confianza'
+);

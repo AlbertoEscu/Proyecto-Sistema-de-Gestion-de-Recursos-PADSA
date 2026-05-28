@@ -1,5 +1,6 @@
 package com.padsa.recursos.service;
 
+import com.padsa.recursos.dto.EmpleadoCatalogoDTO;
 import com.padsa.recursos.dto.EmpleadoRequestDTO;
 import com.padsa.recursos.dto.EmpleadoResponseDTO;
 
@@ -14,6 +15,8 @@ public interface EmpleadoService {
     EmpleadoResponseDTO findById(Long id);
 
     List<EmpleadoResponseDTO> findAll();
+
+    List<EmpleadoCatalogoDTO> findCatalogo();
 
     void delete(Long id);
 }

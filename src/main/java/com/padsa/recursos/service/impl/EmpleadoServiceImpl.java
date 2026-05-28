@@ -4,6 +4,7 @@ import com.padsa.recursos.dto.EmpleadoRequestDTO;
 import com.padsa.recursos.dto.EmpleadoResponseDTO;
 import com.padsa.recursos.exception.BadRequestException;
 import com.padsa.recursos.exception.ResourceNotFoundException;
+import com.padsa.recursos.dto.EmpleadoCatalogoDTO;
 import com.padsa.recursos.mapper.EmpleadoMapper;
 import com.padsa.recursos.model.entity.CompaniaEntity;
 import com.padsa.recursos.model.entity.EmpleadoEntity;
@@ -140,6 +141,11 @@ public class EmpleadoServiceImpl implements EmpleadoService {
                 .map(mapper::toResponseDTO)
                 .map(dto -> enrichEmpleadoResponseDTO(dto, dto.getId()))
                 .toList();
+    }
+
+    @Override
+    public List<EmpleadoCatalogoDTO> findCatalogo() {
+        return repository.findCatalogo();
     }
 
     @Override
