@@ -1,0 +1,62 @@
+services:
+
+  postgres:
+    image: postgres:16
+
+    container_name: padsa-postgres
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    networks:
+      - padsa-network
+
+  backend:
+    build:
+      context: ./Proyecto-Sistema-de-Gesti-n-de-Recursos-PADSA
+
+    container_name: padsa-backend
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      - postgres
+
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
+
+    networks:
+      - padsa-network
+
+  frontend:
+    build:
+      context: ./padsa-resources-manager-frontend
+
+    container_name: padsa-frontend
+
+    ports:
+      - "3000:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - padsa-network
+
+networks:
+  padsa-network:
+
+volumes:
+  postgres_data:
